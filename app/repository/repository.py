@@ -1,44 +1,70 @@
 from typing import List, Optional
-from neo4j import GraphDatabase
 from app.model.customerModel import Customer
 from app.database import Neo4JSingleton
 
 class CustomerRepository:
-    def __init__(self, database: str = "exam"):
+    def __init__(self, database: str = "managecustomer"):
         self.database = database
         try:
             self.driver = Neo4JSingleton().get_driver()
-        except Exception:
+        except Exception as e:
             self.driver = None
+            raise Exception("Neo4j driver chưa được khởi tạo. Vui lòng đăng nhập qua /auth trước. Chi tiết: " + str(e))
 
     def _record_to_customer(self, record) -> Customer:
         data = record.data() if hasattr(record, "data") else dict(record)
-
-        if len(data) == 1:
-            val = next(iter(data.values()))
-            if hasattr(val, "items") or hasattr(val, "_properties"):
-                try:
-                    props = dict(val)
-                except Exception:
-                    props = getattr(val, "_properties", {}) or {}
-            else:
-                props = data
+        
+        values = list(data.values())
+        if len(values) == 1:
+            node = values[0]
+            try:
+                props = dict(node)
+            except Exception:
+                props = node if isinstance(node, dict) else {}
         else:
             props = data
 
-        if "creditLimit" in props and props["creditLimit"] is not None:
-            try:
-                props["creditLimit"] = float(props["creditLimit"])
-            except Exception:
-                pass
-
-        if "customerNumber" in props and props["customerNumber"] is not None:
-            try:
-                props["customerNumber"] = int(props["customerNumber"])
-            except Exception:
-                pass
+        # # convert types nếu cần
+        # if "creditLimit" in props and props["creditLimit"] is not None:
+        #     try:
+        #         props["creditLimit"] = int(props["creditLimit"])
+        #     except Exception:
+        #         pass
+        # if "customerNumber" in props and props["customerNumber"] is not None:
+        #     try:
+        #         props["customerNumber"] = int(props["customerNumber"])
+        #     except Exception:
+        #         pass
 
         return Customer(**props)
+
+        # data = record.data() if hasattr(record, "data") else dict(record)
+
+        # if len(data) == 1:
+        #     val = next(iter(data.values()))
+        #     if hasattr(val, "items") or hasattr(val, "_properties"):
+        #         try:
+        #             props = dict(val)
+        #         except Exception:
+        #             props = getattr(val, "_properties", {}) or {}
+        #     else:
+        #         props = data
+        # else:
+        #     props = data
+
+        # if "creditLimit" in props and props["creditLimit"] is not None:
+        #     try:
+        #         props["creditLimit"] = float(props["creditLimit"])
+        #     except Exception:
+        #         pass
+
+        # if "customerNumber" in props and props["customerNumber"] is not None:
+        #     try:
+        #         props["customerNumber"] = int(props["customerNumber"])
+        #     except Exception:
+        #         pass
+
+        # return Customer(**props)
 
     def get_all(self) -> List[Customer]:
         q = "MATCH (c:Customer) RETURN c"

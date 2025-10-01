@@ -3,7 +3,7 @@ from app.model.customerModel import Customer
 from app.repository.repository import CustomerRepository
 
 class CustomerService:
-    def __init__(self, database: str = "exam"):
+    def __init__(self, database: str = "managecustomer"):
         self.repo = CustomerRepository(database=database)
 
     def get_all_customers(self) -> List[Customer]:

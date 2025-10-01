@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", function() {
     editingID = null;
     form.reset();
     openModal("Add Customer");
+    document.getElementById("customerID").readOnly = false;
   };
 
   // Load customers
@@ -98,6 +99,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     editingID = c.customerID;
     document.getElementById("customerID").value = c.customerID || "";
+    document.getElementById("customerID").readOnly = true;
     document.getElementById("customerNumber").value = c.customerNumber || "";
     document.getElementById("customerName").value = c.customerName || "";
     document.getElementById("contactFirstName").value = c.contactFirstName || "";

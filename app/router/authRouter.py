@@ -14,7 +14,7 @@ def _get_neo4jClient():
 async def LoginDatabase(auth: AuthModel):
     try:
         neo4jClient = _get_neo4jClient()
-        neo4jClient.initialize_client(auth.uri, auth.database, auth.username, auth.password)
+        neo4jClient.initialize_client(auth.uri, auth.username, auth.password)
         return RedirectResponse(url="/customers/page", status_code=303)
     except Exception as e:
         return {"error": str(e)}

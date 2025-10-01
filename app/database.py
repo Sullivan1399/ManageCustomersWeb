@@ -9,7 +9,7 @@ class Neo4JSingleton:
             cls._instance = super(Neo4JSingleton, cls).__new__(cls)
         return cls._instance
 
-    def initialize_client(self, uri: str, database: str, username: str, password: str):
+    def initialize_client(self, uri: str, username: str, password: str):
         if self._driver is not None:
             try:
                 self._driver.close()
